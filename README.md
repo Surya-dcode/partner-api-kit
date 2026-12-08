@@ -1,6 +1,8 @@
 # partner-api-kit
 
-partner-api-kit is a reference implementation of an API that a product exposes to an outside partner, or to another team, so their systems can read its data and write some back. It covers the parts that tend to break after the first demo: a public schema kept apart from the internal tables, a key per consumer that can be rotated and revoked, signed webhooks sent from an outbox, idempotent writes, a CI check for breaking changes, and a handoff doc generated from the running app.
+Handing a partner your data is easy on the first day. The trouble comes months later, when an internal column rename breaks their parser or a leaked shared key cannot be revoked without cutting off everyone else. partner-api-kit is a reference implementation of an API that a product exposes to an outside partner, or to another team, so their systems can read its data and write some back.
+
+It covers the parts that tend to break after the first demo: a public schema kept apart from the internal tables, a key per consumer that can be rotated and revoked, signed webhooks sent from an outbox, idempotent writes, a CI check for breaking changes, and a handoff doc generated from the running app.
 
 The example is a field-service company (sites, technicians, work orders) whose work orders are read and updated by a partner's scheduling system. It uses Python 3.11, FastAPI, SQLAlchemy and SQLite. The queries avoid SQLite-only features so the same code can point at Postgres, but only SQLite is tested.
 
@@ -42,14 +44,14 @@ The quickest way to give a partner data is to hand them what the app already has
 `src/partner_api_kit/public/v1.py` defines what partners see. `src/partner_api_kit/db.py` defines the tables. `src/partner_api_kit/mapping.py` is the only module that knows both. The internal schema has the kind of oddities a real one collects: states stored as codes (`NEW`, `SCHED`, `WIP`), priority as a number from 1 to 3, and duration in seconds where legacy rows use `0` for "no estimate". The public schema follows these rules:
 
 - **Stable ids.** Every record has a random `public_id` such as `wo_4mnpzx45hy43kwjr` in its own column. Row ids never leave the app.
-- **Units in the name.** `estimated_duration_minutes`, converted from seconds in `mapping.duration_minutes`.
+- **Units in the name.** Durations are published as `estimated_duration_minutes`, converted from seconds in `mapping.duration_minutes`.
 - **One meaning for null.** Each nullable field says in its description what null means (`technician_id: null` means nobody is assigned). The legacy `0` is published as `null`, and the schema sets `minimum: 1`, so `0` is never sent.
 - **Times in UTC.** Every time is ISO 8601 with a `Z` suffix and milliseconds. Times sent to the API must carry a zone: `updated_since=2026-03-02T13:00:00` gets a 400 that says why, and a body time without a zone gets a 422.
 - **Cursor pagination and incremental sync.** `GET /v1/work_orders` returns rows in `(updated_at, public_id)` order. The cursor holds the last row's position, so rows that share a timestamp are split across pages by id and none is skipped. The last `next_cursor` of a sync is the partner's resume point: passing it later returns only what changed since. `updated_since` starts a sync from a point in time instead.
 
 A sync cursor is only safe if no write can commit behind it. A writer that reads the clock, waits for a lock, and commits after a reader has paged past its timestamp is never seen by that reader. `service.begin_change` prevents this. Every write first updates a single `change_clock` row, which takes the write lock on SQLite and a row lock on Postgres, and only then reads the time, so writers commit in timestamp order. The stamp is also forced to be later than the previous one, which keeps it increasing if the system clock steps back.
 
-`test_no_record_is_missed_while_another_thread_keeps_updating` in `tests/test_pagination.py` pages through 150 work orders, 7 at a time, while four threads update random rows, and then checks that the partner's copy equals the database. With `begin_change` changed to read the clock before taking the lock (plus a 1 ms pause), the test failed in 3 of 3 runs: the partner was left holding old priorities for rows whose last update had committed behind its cursor.
+`test_no_record_is_missed_while_another_thread_keeps_updating` in `tests/test_pagination.py` pages through 150 work orders, 7 at a time, while four threads update random rows, and then checks that the partner's copy equals the database. When `begin_change` was changed to read the clock before taking the lock (plus a 1 ms pause), the test failed in 3 of 3 runs: the partner was left holding old priorities for rows whose last update had committed behind its cursor.
 
 **An internal rename that partners never saw.** After the contract, spec and handoff doc in this repo were recorded, the work order's `tech_id` column was renamed to `assigned_technician_id`, and its relationship from `technician` to `assignee`. The change touched the model, the two internal writers, and one line of `mapping.py`:
 
@@ -64,14 +66,14 @@ A sync cursor is only safe if no write can commit behind it. A writer that reads
 
 Code: `src/partner_api_kit/keys.py`, `src/partner_api_kit/ratelimit.py`, and `require()` in `src/partner_api_kit/app.py`.
 
-- **Format.** `pak_<16-character key id>_<secret>`. The key id is public and indexed, and logs, rotation and revocation refer to it. The secret is 32 random bytes and is shown once.
+- **Format.** Keys look like `pak_<16-character key id>_<secret>`. The key id is public and indexed, and logs, rotation and revocation refer to it. The secret is 32 random bytes and is shown once.
 - **Storage.** Only `HMAC-SHA256(pepper, secret)` is stored. The pepper comes from `PAK_KEY_PEPPER`, outside the database, so a copy of the database alone cannot confirm a guessed key. Slow password hashes such as argon2 exist for secrets that people choose, which can be guessed from a list. A 256-bit random secret cannot be enumerated, and a slow hash would add tens of milliseconds to every request, so a keyed fast hash is the usual choice for API keys.
-- **Constant-time compare.** `hmac.compare_digest`. An unknown key id still costs one hash and one compare against a dummy value, so timing does not reveal which ids exist.
-- **Scopes.** `read:work_orders`, `read:sites` and `write:status`. A valid key without the scope gets 403 `insufficient_scope`.
-- **Rate limit per key.** A token bucket per key, with `RateLimit-Limit` and `RateLimit-Remaining` headers, and `Retry-After` on a 429.
-- **Last used.** Written at most once a minute per key, so tracking it costs one write per key per minute instead of one per request.
+- **Constant-time compare.** Secrets are compared with `hmac.compare_digest`. An unknown key id still costs one hash and one compare against a dummy value, so timing does not reveal which ids exist.
+- **Scopes.** The scopes are `read:work_orders`, `read:sites` and `write:status`. A valid key without the scope gets 403 `insufficient_scope`.
+- **Rate limit per key.** Each key has its own token bucket. Responses carry `RateLimit-Limit` and `RateLimit-Remaining` headers, and a 429 also carries `Retry-After`.
+- **Last used.** The last-used time is written at most once a minute per key, so tracking it costs one write per key per minute instead of one per request.
 - **Rotation with overlap.** `rotate` issues a new key with the same consumer, scopes and limit, and sets the old key to expire after the overlap (24 hours by default). Both work until then. Rotating again never extends the old key's life.
-- **Revoke.** Takes effect on the next request. Every request reads the key row, so there is no cache to wait out.
+- **Revoke.** Revocation takes effect on the next request. Every request reads the key row, so there is no cache to wait out.
 - **Fail closed.** The default mode is production. In production, a missing `PAK_DATABASE_URL`, a missing or short `PAK_KEY_PEPPER`, or the development pepper means every partner request gets 503 `service_misconfigured`, and `/healthz` returns 503 with the list of problems (never the values). If the key table cannot be read, the request gets 503 `key_store_unavailable`, never 401 or 200. A changed pepper makes every key fail with 401, so it cannot let a request through.
 
 From a run of the server in production mode, first configured and then with `PAK_KEY_PEPPER` unset:
@@ -174,7 +176,7 @@ local copy: 5 work orders
 
 ## Quick start
 
-Requires Python 3.11 or newer. Node 18 or newer is optional and only used by the JavaScript receiver test.
+You need Python 3.11 or newer. Node 18 or newer is optional and only used by the JavaScript receiver test.
 
 ```bash
 python3 -m venv .venv
@@ -260,7 +262,7 @@ CI (`.github/workflows/ci.yml`) runs ruff and pytest on Python 3.11 and 3.12, th
 - **No cleanup.** Delivered outbox rows and status updates stay until someone deletes them. An expired idempotency record is ignored and replaced when its key is reused, but a key that is never reused leaves its row in the table.
 - **No deletes in the sync.** A deleted work order would drop out of the list without the partner hearing about it. Systems that sync usually avoid hard deletes or publish a tombstone (`deleted_at`) that the sync returns like any other change.
 - **The differ covers what this API uses**: JSON bodies, path, query and header parameters, `$ref`, `anyOf`, `oneOf`, `allOf`, enums and formats. It does not compare numeric bounds, string patterns, discriminators or security schemes. [oasdiff](https://github.com/oasdiff/oasdiff) has far more rules, if you can run a Go binary in CI.
-- **Admin access is the command line.** There is no admin API, and no audit log of key and webhook changes.
+- **Admin access is through the command line only.** There is no admin API, and no audit log of key and webhook changes.
 
 ## Layout
 
