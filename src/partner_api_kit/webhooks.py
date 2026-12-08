@@ -89,7 +89,7 @@ def add_endpoint(
     event_types: list[str],
 ) -> tuple[str, str]:
     """Register a receiver. Returns (endpoint id, signing secret). Show the secret once."""
-    secret = "whsec_" + ids.token(24)
+    secret = "pakwh_" + ids.token(24)
     public_id = ids.new("we")
     with sessions.begin() as session:
         session.add(

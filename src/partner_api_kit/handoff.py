@@ -489,7 +489,7 @@ def render(run: Run) -> str:
         "",
         "**Verify every request.** `Webhook-Signature` is `t=<unix seconds>,v1=<hex>`, where",
         "the hex is HMAC-SHA256 of `<t>.` followed by the raw body, keyed with your endpoint",
-        "secret (`whsec_...`). Reject the request if the signature does not match or if `t` is",
+        "secret (`pakwh_...`). Reject the request if the signature does not match or if `t` is",
         f"more than {DEFAULT_TOLERANCE} seconds from your clock. Compute the HMAC",
         "over the raw bytes, before parsing JSON.",
         "",

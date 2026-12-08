@@ -16,7 +16,7 @@ from partner_api_kit.webhooks import (
     verify,
 )
 
-SECRET = "whsec_test"
+SECRET = "pakwh_test"
 BODY = b'{"id":"evt_1","type":"work_order.updated"}'
 NOW = 1_772_546_760
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +30,7 @@ def test_signature_round_trip():
     "header, body, now, reason",
     [
         (signature_header(SECRET, NOW, BODY), BODY + b" ", NOW, "mismatch"),
-        (signature_header("whsec_other", NOW, BODY), BODY, NOW, "mismatch"),
+        (signature_header("pakwh_other", NOW, BODY), BODY, NOW, "mismatch"),
         (signature_header(SECRET, NOW, BODY), BODY, NOW + 301, "replay window"),
         (signature_header(SECRET, NOW + 301, BODY), BODY, NOW, "replay window"),
         (f"t={NOW}", BODY, NOW, "malformed"),
