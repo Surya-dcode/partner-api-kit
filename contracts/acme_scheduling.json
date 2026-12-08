@@ -1,0 +1,253 @@
+{
+  "consumer": "acme-scheduling",
+  "note": "Recorded from examples/fake_partner by scripts/record_contracts.py. The Authorization header is not stored; replay uses the demo key.",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/work_orders",
+        "query": "limit=2",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "data": [
+            {
+              "id": "wo_4mnpzx45hy43kwjr",
+              "site_id": "site_m9s346q3d25vt4f5",
+              "technician_id": "tech_6cq643dzvmxxqkfb",
+              "status": "scheduled",
+              "priority": "urgent",
+              "summary": "Replace rooftop HVAC compressor",
+              "scheduled_start_at": "2026-03-03T14:00:00.000Z",
+              "estimated_duration_minutes": 180,
+              "created_at": "2026-03-02T13:07:00.000Z",
+              "updated_at": "2026-03-02T13:07:00.000Z"
+            },
+            {
+              "id": "wo_p1xpa7z3dj8fssz5",
+              "site_id": "site_m9s346q3d25vt4f5",
+              "technician_id": "tech_f5kznwj47tan9zt2",
+              "status": "scheduled",
+              "priority": "normal",
+              "summary": "Quarterly fire alarm inspection",
+              "scheduled_start_at": "2026-03-04T15:00:00.000Z",
+              "estimated_duration_minutes": 90,
+              "created_at": "2026-03-02T13:14:00.000Z",
+              "updated_at": "2026-03-02T13:14:00.000Z"
+            }
+          ],
+          "has_more": true,
+          "next_cursor": "eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzoxNDowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fcDF4cGE3ejNkajhmc3N6NSJ9"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/work_orders",
+        "query": "limit=2&cursor=eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzoxNDowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fcDF4cGE3ejNkajhmc3N6NSJ9",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "data": [
+            {
+              "id": "wo_awsh8vhtpre95b9e",
+              "site_id": "site_m9s346q3d25vt4f5",
+              "technician_id": null,
+              "status": "open",
+              "priority": "normal",
+              "summary": "Walk-in cooler door gasket leaking",
+              "scheduled_start_at": null,
+              "estimated_duration_minutes": null,
+              "created_at": "2026-03-02T13:21:00.000Z",
+              "updated_at": "2026-03-02T13:21:00.000Z"
+            },
+            {
+              "id": "wo_e0zbgj09tqm83xss",
+              "site_id": "site_v37e3s3e28jt97kb",
+              "technician_id": null,
+              "status": "open",
+              "priority": "low",
+              "summary": "Dock door 4 sensor fault",
+              "scheduled_start_at": null,
+              "estimated_duration_minutes": 45,
+              "created_at": "2026-03-02T13:28:00.000Z",
+              "updated_at": "2026-03-02T13:28:00.000Z"
+            }
+          ],
+          "has_more": true,
+          "next_cursor": "eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzoyODowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fZTB6YmdqMDl0cW04M3hzcyJ9"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/work_orders",
+        "query": "limit=2&cursor=eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzoyODowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fZTB6YmdqMDl0cW04M3hzcyJ9",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "data": [
+            {
+              "id": "wo_ss6ys3c4dwa7n360",
+              "site_id": "site_v37e3s3e28jt97kb",
+              "technician_id": "tech_6cq643dzvmxxqkfb",
+              "status": "scheduled",
+              "priority": "normal",
+              "summary": "Emergency generator load test",
+              "scheduled_start_at": "2026-03-05T13:00:00.000Z",
+              "estimated_duration_minutes": 240,
+              "created_at": "2026-03-02T13:35:00.000Z",
+              "updated_at": "2026-03-02T13:35:00.000Z"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": "eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzozNTowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fc3M2eXMzYzRkd2E3bjM2MCJ9"
+        }
+      }
+    },
+    {
+      "given": "cooler job reassigned"
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/work_orders",
+        "query": "limit=2&cursor=eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxMzozNTowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fc3M2eXMzYzRkd2E3bjM2MCJ9",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "data": [
+            {
+              "id": "wo_awsh8vhtpre95b9e",
+              "site_id": "site_m9s346q3d25vt4f5",
+              "technician_id": "tech_f5kznwj47tan9zt2",
+              "status": "scheduled",
+              "priority": "normal",
+              "summary": "Walk-in cooler door gasket leaking",
+              "scheduled_start_at": "2026-03-04T19:00:00.000Z",
+              "estimated_duration_minutes": 60,
+              "created_at": "2026-03-02T13:21:00.000Z",
+              "updated_at": "2026-03-02T14:00:00.000Z"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": "eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxNDowMDowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fYXdzaDh2aHRwcmU5NWI5ZSJ9"
+        }
+      }
+    },
+    {
+      "given": "visit day"
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v1/work_orders/wo_4mnpzx45hy43kwjr/status_updates",
+        "query": "",
+        "headers": {
+          "Idempotency-Key": "5b8f0c3e-2d41-4a7e-9f60-8c1d2e3f4a5b"
+        },
+        "json": {
+          "status": "in_progress",
+          "occurred_at": "2026-03-03T14:04:30Z"
+        }
+      },
+      "response": {
+        "status": 201,
+        "json": {
+          "id": "su_h2bh8vgs9zm5h3bv",
+          "work_order_id": "wo_4mnpzx45hy43kwjr",
+          "status": "in_progress",
+          "occurred_at": "2026-03-03T14:04:30.000Z",
+          "received_at": "2026-03-03T14:06:00.000Z",
+          "note": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/v1/work_orders/wo_4mnpzx45hy43kwjr/status_updates",
+        "query": "",
+        "headers": {
+          "Idempotency-Key": "5b8f0c3e-2d41-4a7e-9f60-8c1d2e3f4a5b"
+        },
+        "json": {
+          "status": "in_progress",
+          "occurred_at": "2026-03-03T14:04:30Z"
+        }
+      },
+      "response": {
+        "status": 201,
+        "json": {
+          "id": "su_h2bh8vgs9zm5h3bv",
+          "work_order_id": "wo_4mnpzx45hy43kwjr",
+          "status": "in_progress",
+          "occurred_at": "2026-03-03T14:04:30.000Z",
+          "received_at": "2026-03-03T14:06:00.000Z",
+          "note": null
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/work_orders",
+        "query": "limit=2&cursor=eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wMlQxNDowMDowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fYXdzaDh2aHRwcmU5NWI5ZSJ9",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "data": [
+            {
+              "id": "wo_4mnpzx45hy43kwjr",
+              "site_id": "site_m9s346q3d25vt4f5",
+              "technician_id": "tech_6cq643dzvmxxqkfb",
+              "status": "in_progress",
+              "priority": "urgent",
+              "summary": "Replace rooftop HVAC compressor",
+              "scheduled_start_at": "2026-03-03T14:00:00.000Z",
+              "estimated_duration_minutes": 180,
+              "created_at": "2026-03-02T13:07:00.000Z",
+              "updated_at": "2026-03-03T14:06:00.000Z"
+            }
+          ],
+          "has_more": false,
+          "next_cursor": "eyJ2IjoxLCJ0IjoiMjAyNi0wMy0wM1QxNDowNjowMC4wMDAwMDArMDA6MDAiLCJpIjoid29fNG1ucHp4NDVoeTQza3dqciJ9"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/sites/site_m9s346q3d25vt4f5",
+        "query": "",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "json": {
+          "id": "site_m9s346q3d25vt4f5",
+          "name": "Riverside Clinic",
+          "street": "410 W Lake St",
+          "city": "Chicago",
+          "region": "IL",
+          "postal_code": "60606",
+          "country": "US",
+          "timezone": "America/Chicago",
+          "updated_at": "2026-03-02T13:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

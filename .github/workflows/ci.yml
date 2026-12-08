@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Test
+        run: pytest
+      - name: Checked-in spec matches the code
+        run: partner-api-kit openapi --check
+      - name: Handoff doc is current
+        run: partner-api-kit handoff --check
+      - name: No breaking change against any release
+        run: |
+          for release in openapi/releases/*.json; do
+            echo "== $release"
+            partner-api-kit diff "$release" openapi/v1.json
+          done
+      - name: No breaking change against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          if git show "origin/${{ github.base_ref }}:openapi/v1.json" > base-spec.json 2>/dev/null; then
+            partner-api-kit diff base-spec.json openapi/v1.json
+          else
+            echo "base branch has no openapi/v1.json yet"
+          fi

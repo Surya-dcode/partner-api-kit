@@ -1,0 +1,790 @@
+{
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable code. See the error table.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable. May change; do not parse it.",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Priority": {
+        "enum": [
+          "low",
+          "normal",
+          "urgent"
+        ],
+        "title": "Priority",
+        "type": "string"
+      },
+      "SiteV1": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code.",
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "description": "Public site id, e.g. site_q8d2m4w7x1z9k3fh.",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "postal_code": {
+            "title": "Postal Code",
+            "type": "string"
+          },
+          "region": {
+            "description": "State, province or region.",
+            "title": "Region",
+            "type": "string"
+          },
+          "street": {
+            "title": "Street",
+            "type": "string"
+          },
+          "timezone": {
+            "description": "IANA time zone of the site, e.g. America/Chicago.",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "street",
+          "city",
+          "region",
+          "postal_code",
+          "country",
+          "timezone",
+          "updated_at"
+        ],
+        "title": "SiteV1",
+        "type": "object"
+      },
+      "StatusUpdateRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Free text from the technician. Optional.",
+            "title": "Note"
+          },
+          "occurred_at": {
+            "description": "When it happened in the field. Must include a zone.",
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "in_progress",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "occurred_at"
+        ],
+        "title": "StatusUpdateRequestV1",
+        "type": "object"
+      },
+      "StatusUpdateV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Public id of this status update, e.g. su_...",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no note was sent.",
+            "title": "Note"
+          },
+          "occurred_at": {
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "received_at": {
+            "description": "When the API accepted the update.",
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "work_order_id": {
+            "title": "Work Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "work_order_id",
+          "status",
+          "occurred_at",
+          "received_at",
+          "note"
+        ],
+        "title": "StatusUpdateV1",
+        "type": "object"
+      },
+      "WorkOrderPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderV1"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "has_more": {
+            "description": "True when another page is available right now.",
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "description": "Opaque. Pass it as `cursor` to get the next page. Always present: store the last one and pass it later to receive only what changed since.",
+            "title": "Next Cursor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "title": "WorkOrderPageV1",
+        "type": "object"
+      },
+      "WorkOrderStatus": {
+        "enum": [
+          "open",
+          "scheduled",
+          "in_progress",
+          "completed",
+          "cancelled"
+        ],
+        "title": "WorkOrderStatus",
+        "type": "string"
+      },
+      "WorkOrderV1": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "estimated_duration_minutes": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected time on site in minutes. Null means there is no estimate. Never 0.",
+            "title": "Estimated Duration Minutes"
+          },
+          "id": {
+            "description": "Public work order id, e.g. wo_7mq3k2x9d4hv8f1c. Never changes.",
+            "title": "Id",
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "scheduled_start_at": {
+            "anyOf": [
+              {
+                "examples": [
+                  "2026-03-02T14:00:00.000Z"
+                ],
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the visit is booked to start. Null means it has not been scheduled.",
+            "title": "Scheduled Start At"
+          },
+          "site_id": {
+            "description": "Public id of the site where the work happens.",
+            "title": "Site Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "summary": {
+            "description": "One line describing the job.",
+            "title": "Summary",
+            "type": "string"
+          },
+          "technician_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Public id of the assigned technician. Null means nobody is assigned yet.",
+            "title": "Technician Id"
+          },
+          "updated_at": {
+            "description": "Last time any field of this work order changed. Drives incremental sync.",
+            "examples": [
+              "2026-03-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "site_id",
+          "technician_id",
+          "status",
+          "priority",
+          "summary",
+          "scheduled_start_at",
+          "estimated_duration_minutes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "WorkOrderV1",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Work orders and sites for scheduling partners. See the handoff doc.",
+    "title": "Field Service Partner API",
+    "version": "1.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/sites/{site_id}": {
+      "get": {
+        "operationId": "get_site",
+        "parameters": [
+          {
+            "description": "Public id, e.g. site_...",
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "description": "Public id, e.g. site_...",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Fetch one site",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
+    "/v1/work_orders": {
+      "get": {
+        "operationId": "list_work_orders",
+        "parameters": [
+          {
+            "description": "Start of an incremental sync, inclusive. ISO 8601 with a zone.",
+            "in": "query",
+            "name": "updated_since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of an incremental sync, inclusive. ISO 8601 with a zone.",
+              "format": "date-time",
+              "title": "Updated Since"
+            }
+          },
+          {
+            "description": "`next_cursor` from a previous response.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` from a previous response.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Page size.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "Page size.",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderPageV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List work orders, oldest change first",
+        "tags": [
+          "work orders"
+        ]
+      }
+    },
+    "/v1/work_orders/{work_order_id}": {
+      "get": {
+        "operationId": "get_work_order",
+        "parameters": [
+          {
+            "description": "Public id, e.g. wo_...",
+            "in": "path",
+            "name": "work_order_id",
+            "required": true,
+            "schema": {
+              "description": "Public id, e.g. wo_...",
+              "title": "Work Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Fetch one work order",
+        "tags": [
+          "work orders"
+        ]
+      }
+    },
+    "/v1/work_orders/{work_order_id}/status_updates": {
+      "post": {
+        "operationId": "post_status_update",
+        "parameters": [
+          {
+            "description": "Public id, e.g. wo_...",
+            "in": "path",
+            "name": "work_order_id",
+            "required": true,
+            "schema": {
+              "description": "Public id, e.g. wo_...",
+              "title": "Work Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique per action. Retries of the same action reuse it.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Unique per action. Retries of the same action reuse it.",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdateRequestV1"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusUpdateV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Report a status change from the field",
+        "tags": [
+          "work orders"
+        ]
+      }
+    }
+  }
+}
