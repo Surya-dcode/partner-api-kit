@@ -534,11 +534,11 @@ After 8 failed attempts the event is parked, and we replay it once your endpoint
 
 **Verify every request.** `Webhook-Signature` is `t=<unix seconds>,v1=<hex>`, where
 the hex is HMAC-SHA256 of `<t>.` followed by the raw body, keyed with your endpoint
-secret (`whsec_...`). Reject the request if the signature does not match or if `t` is
+secret (`pakwh_...`). Reject the request if the signature does not match or if `t` is
 more than 300 seconds from your clock. Compute the HMAC
 over the raw bytes, before parsing JSON.
 
-A captured delivery, signed with the demo secret `whsec_3fch26w14wmchwyfgcw8t7swm4fv4dk79q9g` at unix time 1772546760:
+A captured delivery, signed with the demo secret `pakwh_3fch26w14wmchwyfgcw8t7swm4fv4dk79q9g` at unix time 1772546760:
 
 <!-- delivery -->
 
@@ -546,7 +546,7 @@ A captured delivery, signed with the demo secret `whsec_3fch26w14wmchwyfgcw8t7sw
 POST https://partner.example/webhooks/field-service
 Content-Type: application/json
 Webhook-Event-Id: evt_4h15g5e4g7x0nth8
-Webhook-Signature: t=1772546760,v1=7cb38efbbae2bc3ef6487b16253ad605a4843db42c8e2e254d83f00285493c16
+Webhook-Signature: t=1772546760,v1=237a406535ffe45dcb7df27ddf466b0211b5f51eadbab9e19c635873c5c90140
 ```
 
 ```json

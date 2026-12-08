@@ -84,7 +84,7 @@ def test_partner_stays_in_sync_through_webhooks_retries_and_duplicates(receiver)
 
     t = int(demo.clock.now().timestamp())
     good = {"Webhook-Signature": signature_header(demo.webhook_secret, t, last.body.encode())}
-    forged = {"Webhook-Signature": signature_header("whsec_wrong", t, last.body.encode())}
+    forged = {"Webhook-Signature": signature_header("pakwh_wrong", t, last.body.encode())}
     assert transport(receiver["url"], good, last.body.encode()) == 200
     assert transport(receiver["url"], forged, last.body.encode()) == 400
     assert receiver["statuses"] == [503, 200, 200, 200, 400]
